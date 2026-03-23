@@ -20,7 +20,8 @@ class OcrEngine:
         except Exception as exc:
             raise OcrUnavailableError(
                 "PaddleOCR runtime is incomplete. Install OCR dependencies with "
-                "`bash scripts/bootstrap-macos.sh --ocr` or install both "
+                "`bash scripts/bootstrap-macos.sh --ocr` or "
+                "`powershell -ExecutionPolicy Bypass -File scripts/bootstrap-windows.ps1 -Ocr`, or install both "
                 "`paddlepaddle` and `paddleocr` into the active environment."
             ) from exc
 

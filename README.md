@@ -16,7 +16,7 @@ It runs fully on-device and is tuned for laptop-class machines, especially the `
 - Chroma persistent vector store
 - OCR fallback with `pdf2image + PaddleOCR`
 - Optional direct image QA with `minicpm-v`
-- CLI-first workflow suitable for GitHub distribution
+- Local UI with CLI fallback, suitable for GitHub distribution
 
 ## Recommended Setup
 
@@ -38,7 +38,7 @@ These values reduce context size and help keep retrieval stable on smaller machi
 
 ## Quick Start
 
-Clone the repo, install dependencies and models, then start the local UI:
+### macOS
 
 ```bash
 git clone <your-repo-url>
@@ -75,6 +75,45 @@ If you need OCR and image QA:
 
 ```bash
 bash scripts/setup-recommended.sh --ocr --with-vlm
+```
+
+### Windows
+
+Install Ollama first:
+
+- https://ollama.com/download/windows
+
+Then from PowerShell:
+
+```powershell
+git clone <your-repo-url>
+cd ocr
+powershell -ExecutionPolicy Bypass -File scripts/setup-recommended.ps1
+powershell -ExecutionPolicy Bypass -File scripts/run-ui.ps1
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000
+```
+
+If port `8000` is already in use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-ui.ps1 -Port 8765
+```
+
+If you need OCR support:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup-recommended.ps1 -Ocr
+```
+
+If you need OCR and image QA:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup-recommended.ps1 -Ocr -WithVlm
 ```
 
 ## Local UI
@@ -209,15 +248,39 @@ bash scripts/setup-recommended.sh --ocr
 bash scripts/setup-recommended.sh --ocr --with-vlm
 ```
 
+`scripts/setup-recommended.ps1`
+
+- Recommended Windows entry point
+- Installs the default text RAG stack
+- OCR and VLM are opt-in
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup-recommended.ps1
+powershell -ExecutionPolicy Bypass -File scripts/setup-recommended.ps1 -Ocr
+powershell -ExecutionPolicy Bypass -File scripts/setup-recommended.ps1 -Ocr -WithVlm
+```
+
 `scripts/bootstrap-macos.sh`
 
 - Creates `.venv`
 - Installs dependencies
 - Can install OCR dependencies
 
+`scripts/bootstrap-windows.ps1`
+
+- Creates `.venv`
+- Installs dependencies on Windows
+- Can install OCR extras
+- Requires Poppler separately if you want scanned PDF OCR
+
 `scripts/setup-models.sh`
 
 - Pulls Ollama models
+- Can optionally pull the VLM
+
+`scripts/setup-models.ps1`
+
+- Pulls Ollama models on Windows
 - Can optionally pull the VLM
 
 `scripts/run-chat.sh`
@@ -230,6 +293,12 @@ bash scripts/setup-recommended.sh --ocr --with-vlm
 - Starts the localhost web UI
 - Default address: `http://127.0.0.1:8000`
 - Can override port, for example `PORT=8765 bash scripts/run-ui.sh`
+
+`scripts/run-ui.ps1`
+
+- Starts the localhost web UI on Windows
+- Default address: `http://127.0.0.1:8000`
+- Can override port, for example `powershell -ExecutionPolicy Bypass -File scripts/run-ui.ps1 -Port 8765`
 
 ## macOS Notes
 
@@ -250,6 +319,34 @@ pip install paddlepaddle==3.3.0 -i https://www.paddlepaddle.org.cn/packages/stab
 pip install -e .[ocr]
 ```
 
+## Windows Notes
+
+Recommended Python:
+
+- Python `3.11`
+
+Recommended Ollama install:
+
+- https://ollama.com/download/windows
+
+If you need scanned PDF OCR on Windows, install Poppler and make sure `pdftoppm` is on `PATH`.
+
+One common approach is:
+
+1. Download a Windows Poppler build.
+2. Add its `Library\bin` directory to your `PATH`.
+3. Open a new PowerShell window and verify:
+
+```powershell
+pdftoppm -h
+```
+
+If you install OCR manually in Windows, use:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[ocr]"
+```
+
 ## Project Structure
 
 ```text
@@ -265,9 +362,14 @@ src/local_doc_qa/
 
 scripts/
   setup-recommended.sh
+  setup-recommended.ps1
   bootstrap-macos.sh
+  bootstrap-windows.ps1
   setup-models.sh
+  setup-models.ps1
   run-chat.sh
+  run-ui.sh
+  run-ui.ps1
 ```
 
 ## Current Status

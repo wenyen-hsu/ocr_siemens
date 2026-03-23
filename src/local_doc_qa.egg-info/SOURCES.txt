@@ -1,3 +1,4 @@
+LICENSE
 README.md
 pyproject.toml
 src/local_doc_qa/__init__.py
@@ -6,6 +7,7 @@ src/local_doc_qa/main.py
 src/local_doc_qa/models.py
 src/local_doc_qa/service.py
 src/local_doc_qa/utils.py
+src/local_doc_qa/webapp.py
 src/local_doc_qa.egg-info/PKG-INFO
 src/local_doc_qa.egg-info/SOURCES.txt
 src/local_doc_qa.egg-info/dependency_links.txt

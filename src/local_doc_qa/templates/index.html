@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>local-doc-qa</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f1ea;
+        --panel: #fffdf8;
+        --ink: #1e2a24;
+        --muted: #617065;
+        --line: #d7d0c2;
+        --accent: #1f6f5f;
+        --accent-strong: #155447;
+        --danger: #a2392f;
+      }
+      body {
+        margin: 0;
+        font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+        background:
+          radial-gradient(circle at top left, rgba(31, 111, 95, 0.12), transparent 32%),
+          linear-gradient(180deg, #f7f4ee 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      .hero {
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 40px;
+        line-height: 1.05;
+      }
+      .sub {
+        margin: 0;
+        color: var(--muted);
+        max-width: 760px;
+        font-size: 17px;
+      }
+      .statusbar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      .pill {
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 12px 32px rgba(30, 42, 36, 0.06);
+      }
+      h2 {
+        margin: 0 0 14px;
+        font-size: 20px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      input[type="text"], select, textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font: inherit;
+        color: var(--ink);
+      }
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+      .row {
+        margin-bottom: 14px;
+      }
+      .checks {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .stack {
+        display: grid;
+        gap: 18px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 15px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--accent-strong);
+      }
+      button[disabled] {
+        opacity: 0.7;
+        cursor: wait;
+      }
+      .message, .error {
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 14px;
+      }
+      .message {
+        background: rgba(31, 111, 95, 0.09);
+        color: var(--accent-strong);
+      }
+      .error {
+        background: rgba(162, 57, 47, 0.1);
+        color: var(--danger);
+      }
+      .dropzone {
+        position: relative;
+        border: 1.5px dashed var(--line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(31, 111, 95, 0.04), rgba(255,255,255,0.9));
+        padding: 18px;
+      }
+      .dropzone.active {
+        border-color: var(--accent);
+        background: rgba(31, 111, 95, 0.08);
+      }
+      .dropzone p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .file-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 10px 0 12px;
+      }
+      .ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .ghost input {
+        display: none;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .working {
+        display: none;
+        margin-top: 12px;
+        color: var(--accent-strong);
+        font-size: 14px;
+      }
+      .working.show {
+        display: block;
+      }
+      .file-list {
+        margin-top: 12px;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+        max-height: 120px;
+        overflow: auto;
+      }
+      .docs {
+        display: grid;
+        gap: 10px;
+        max-height: 520px;
+        overflow: auto;
+      }
+      .doc {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        background: #fff;
+      }
+      .doc strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+        word-break: break-word;
+      }
+      .answer {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        font-size: 16px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(31, 111, 95, 0.05);
+        border: 1px solid rgba(31, 111, 95, 0.15);
+      }
+      .answer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .answer-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mini-btn {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mini-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent-strong);
+      }
+      .copy-state {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .ref-grid {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .ref-card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        background: #fff;
+      }
+      .ref-title {
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .ref-path {
+        color: var(--muted);
+        font-size: 13px;
+        word-break: break-word;
+      }
+      ul.refs {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+      }
+      @media (max-width: 960px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <h1>local-doc-qa</h1>
+        <p class="sub">Run local PDF and image question answering over Ollama, index a whole folder from your machine, and ask questions against the indexed documents from a browser on localhost.</p>
+        <div class="statusbar">
+          <div class="pill">Ollama: {{ "reachable" if doctor["ollama_reachable"] else "offline" }}</div>
+          <div class="pill">Vector backend: {{ doctor["vector_backend"] }}</div>
+          <div class="pill">Documents: {{ documents|length }}</div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Bring In Documents</h2>
+          {% if message %}<div class="message">{{ message }}</div>{% endif %}
+          {% if error %}<div class="error">{{ error }}</div>{% endif %}
+          {% if upload_summary %}<div class="message">{{ upload_summary }}</div>{% endif %}
+          <div class="stack">
+            <form method="post" action="/ingest-upload" enctype="multipart/form-data" class="busy-form">
+              <div class="dropzone" id="dropzone">
+                <label for="upload_files">Upload files or a folder</label>
+                <p>Drag PDF or image files here, choose individual files, or pick a whole folder from your browser.</p>
+                <div class="file-actions">
+                  <label class="ghost">
+                    Choose files
+                    <input id="upload_files" name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.bmp,.webp" />
+                  </label>
+                  <label class="ghost">
+                    Choose folder
+                    <input id="upload_folder" name="files" type="file" multiple webkitdirectory directory />
+                  </label>
+                </div>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" name="force_ocr" /> Force OCR for uploaded PDFs</label>
+                  <label class="check"><input type="checkbox" name="skip_existing" checked /> Skip already indexed files</label>
+                </div>
+                <div class="hint">Supported: PDF, JPG, JPEG, PNG, BMP, WEBP. Folder upload depends on browser support.</div>
+                <ul class="file-list" id="file_list">
+                  <li>No files selected yet.</li>
+                </ul>
+                <button type="submit" data-busy-text="Uploading and indexing...">Upload and index</button>
+                <div class="working" data-working-message>Uploading files and building the index. This can take longer for OCR PDFs.</div>
+              </div>
+            </form>
+
+            <form method="post" action="/ingest-dir" class="busy-form">
+              <div class="row">
+                <label for="folder_path">Or index a folder path from this machine</label>
+                <input id="folder_path" name="folder_path" type="text" placeholder="~/Documents/my-pdfs" value="{{ folder_path }}" />
+              </div>
+              <div class="checks">
+                <label class="check"><input type="checkbox" name="recursive" checked /> Recursive</label>
+                <label class="check"><input type="checkbox" name="force_ocr" /> Force OCR</label>
+                <label class="check"><input type="checkbox" name="skip_existing" checked /> Skip already indexed files</label>
+              </div>
+              <button type="submit" data-busy-text="Indexing folder...">Index folder path</button>
+              <div class="working" data-working-message>Scanning files and building indexes. Large folders or OCR documents can take a while.</div>
+            </form>
+          </div>
+
+          <hr style="margin:20px 0;border:0;border-top:1px solid var(--line);" />
+
+          <h2>Indexed Documents</h2>
+          <div class="docs">
+            {% for doc in documents %}
+              <div class="doc">
+                <strong>{{ doc.file_name }}</strong>
+                <div class="meta">{{ doc.doc_id }}</div>
+                <div class="meta">{{ doc.source_kind }}</div>
+                <div class="meta">{{ doc.source_path }}</div>
+              </div>
+            {% else %}
+              <div class="meta">No indexed documents yet.</div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Ask a Document</h2>
+          <form method="post" action="/ask">
+            <div class="row">
+              <label for="doc_id">Document</label>
+              <select id="doc_id" name="doc_id">
+                {% for doc in documents %}
+                  <option value="{{ doc.doc_id }}" {% if doc.doc_id == selected_doc_id %}selected{% endif %}>{{ doc.file_name }} · {{ doc.source_kind }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row">
+              <label for="question">Question</label>
+              <textarea id="question" name="question" placeholder="Ask about total amount, invoice number, contract terms, dates, or any other detail.">{{ question }}</textarea>
+            </div>
+            <button type="submit">Ask</button>
+          </form>
+
+          {% if answer %}
+            <div style="margin-top: 22px;">
+              <div class="answer-head">
+                <h2 style="margin:0;">Answer</h2>
+                <div class="answer-tools">
+                  <button type="button" class="mini-btn" id="copy_answer_btn">Copy answer</button>
+                  <span class="copy-state" id="copy_state"></span>
+                </div>
+              </div>
+              <div class="answer" id="answer_text">{{ answer }}</div>
+              {% if citations %}
+                <div class="ref-grid">
+                  {% for citation in citations %}
+                    {% set parts = citation.split(' -> ', 1) %}
+                    <div class="ref-card">
+                      <div class="ref-title">{{ parts[0] }}</div>
+                      {% if parts|length > 1 %}
+                        <div class="ref-path">{{ parts[1] }}</div>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+    <script>
+      const dropzone = document.getElementById("dropzone");
+      const uploadFiles = document.getElementById("upload_files");
+      const uploadFolder = document.getElementById("upload_folder");
+      const fileList = document.getElementById("file_list");
+      const busyForms = document.querySelectorAll(".busy-form");
+      const copyAnswerBtn = document.getElementById("copy_answer_btn");
+      const answerText = document.getElementById("answer_text");
+      const copyState = document.getElementById("copy_state");
+
+      function renderFiles(files) {
+        const items = Array.from(files || []).slice(0, 12);
+        if (!items.length) {
+          fileList.innerHTML = "<li>No files selected yet.</li>";
+          return;
+        }
+        fileList.innerHTML = items
+          .map((file) => `<li>${file.webkitRelativePath || file.name}</li>`)
+          .join("");
+        if (files.length > items.length) {
+          fileList.innerHTML += `<li>...and ${files.length - items.length} more</li>`;
+        }
+      }
+
+      function syncFileInputs(files) {
+        const dt = new DataTransfer();
+        Array.from(files).forEach((file) => dt.items.add(file));
+        uploadFiles.files = dt.files;
+        renderFiles(dt.files);
+      }
+
+      uploadFiles.addEventListener("change", () => renderFiles(uploadFiles.files));
+      uploadFolder.addEventListener("change", () => {
+        syncFileInputs(uploadFolder.files);
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.add("active");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.remove("active");
+        });
+      });
+
+      dropzone.addEventListener("drop", (event) => {
+        const files = event.dataTransfer.files;
+        if (files && files.length) {
+          syncFileInputs(files);
+        }
+      });
+
+      busyForms.forEach((form) => {
+        form.addEventListener("submit", () => {
+          const button = form.querySelector("button[type='submit']");
+          const working = form.querySelector("[data-working-message]");
+          if (button) {
+            button.dataset.originalText = button.textContent;
+            button.textContent = button.dataset.busyText || "Processing...";
+            button.disabled = true;
+          }
+          if (working) {
+            working.classList.add("show");
+          }
+        });
+      });
+
+      if (copyAnswerBtn && answerText) {
+        copyAnswerBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(answerText.textContent || "");
+            copyState.textContent = "Copied";
+            setTimeout(() => {
+              copyState.textContent = "";
+            }, 1800);
+          } catch (error) {
+            copyState.textContent = "Copy failed";
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

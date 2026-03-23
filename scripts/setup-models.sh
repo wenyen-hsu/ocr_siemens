@@ -14,7 +14,7 @@ Usage:
   bash scripts/setup-models.sh [options]
 
 Options:
-  --with-vlm         Also pull the configured VLM model.
+  --with-vlm         Also pull the configured VLM model. Skip this for the recommended 24GB profile.
   --skip-serve       Do not auto-start Ollama in the background if it is not running.
   -h, --help         Show this help message.
 
@@ -22,6 +22,10 @@ Environment overrides:
   CHAT_MODEL=qwen2.5:7b
   EMBED_MODEL=nomic-embed-text
   VLM_MODEL=minicpm-v:8b
+
+Examples:
+  bash scripts/setup-models.sh
+  bash scripts/setup-models.sh --with-vlm
 EOF
 }
 

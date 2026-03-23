@@ -17,9 +17,11 @@ class OcrEngine:
     def __init__(self) -> None:
         try:
             from paddleocr import PaddleOCR
-        except ImportError as exc:
+        except Exception as exc:
             raise OcrUnavailableError(
-                "PaddleOCR is not installed. Install with `pip install .[ocr]`."
+                "PaddleOCR runtime is incomplete. Install OCR dependencies with "
+                "`bash scripts/bootstrap-macos.sh --ocr` or install both "
+                "`paddlepaddle` and `paddleocr` into the active environment."
             ) from exc
 
         self._engine = PaddleOCR(use_angle_cls=True, lang="ch")

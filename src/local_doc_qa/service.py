@@ -19,10 +19,12 @@ SYSTEM_PROMPT = """你是文件問答助手。你只能根據提供的 context �
 
 
 class DocumentQaService:
+    SUPPORTED_SUFFIXES = {".pdf", ".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.ollama = OllamaClient(settings.ollama_base_url)
-        self.store = LocalVectorStore(settings.indexes_dir)
+        self.store = LocalVectorStore(settings.indexes_dir, settings.chroma_dir)
 
     def _needs_ocr(self, pages: list[PageContent], force_ocr: bool) -> bool:
         if force_ocr:
@@ -49,9 +51,8 @@ class DocumentQaService:
             raise FileNotFoundError(path)
 
         file_hash = sha256_file(path)
-        doc_id = f"{slugify_filename(path)}-{file_hash[:8]}"
-
         source_kind, pages = self._load_pages(path, force_ocr=force_ocr)
+        doc_id = f"{slugify_filename(path)}-{source_kind}-{file_hash[:8]}"
         chunks = split_pages(
             doc_id=doc_id,
             pages=pages,
@@ -78,8 +79,62 @@ class DocumentQaService:
         self.store.save(index)
         return index
 
+    def ingest_with_status(
+        self,
+        file_path: Path,
+        *,
+        force_ocr: bool = False,
+        skip_existing: bool = False,
+    ) -> tuple[DocumentIndex, bool]:
+        path = file_path.expanduser().resolve()
+        if not path.exists():
+            raise FileNotFoundError(path)
+
+        file_hash = sha256_file(path)
+        if skip_existing:
+            existing = self.store.find_by_file_hash(file_hash)
+            if existing:
+                existing.sort(key=lambda item: item.created_at, reverse=True)
+                return existing[0], True
+
+        return self.ingest(path, force_ocr=force_ocr), False
+
+    def iter_supported_files(self, folder_path: Path, recursive: bool = True) -> list[Path]:
+        path = folder_path.expanduser().resolve()
+        if not path.exists():
+            raise FileNotFoundError(path)
+        if not path.is_dir():
+            raise NotADirectoryError(path)
+
+        pattern = "**/*" if recursive else "*"
+        files = [
+            item
+            for item in path.glob(pattern)
+            if item.is_file() and item.suffix.lower() in self.SUPPORTED_SUFFIXES
+        ]
+        return sorted(files)
+
     def list_documents(self) -> list[str]:
         return self.store.list_doc_ids()
+
+    def list_document_summaries(self) -> list[dict[str, str]]:
+        summaries: list[dict[str, str]] = []
+        for doc_id in self.list_documents():
+            try:
+                index = self.store.load(doc_id)
+            except Exception:  # noqa: BLE001
+                continue
+            summaries.append(
+                {
+                    "doc_id": index.doc_id,
+                    "file_name": index.file_name,
+                    "source_kind": index.source_kind,
+                    "source_path": index.source_path,
+                    "created_at": index.created_at,
+                }
+            )
+        summaries.sort(key=lambda item: item["created_at"], reverse=True)
+        return summaries
 
     def answer(self, doc_id: str, question: str) -> tuple[str, list[str]]:
         query_embedding = self.ollama.embed(self.settings.ollama_embed_model, question)
@@ -135,4 +190,5 @@ class DocumentQaService:
         result: dict[str, object] = {"ollama_reachable": available}
         if available:
             result["models"] = self.ollama.list_models()
+        result["vector_backend"] = self.store.backend_name
         return result

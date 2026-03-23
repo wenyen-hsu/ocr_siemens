@@ -3,6 +3,16 @@ from __future__ import annotations
 from local_doc_qa.models import Chunk, PageContent
 
 
+def _sanitize_text(text: str) -> str:
+    cleaned = []
+    for char in text:
+        if char == "\x00":
+            continue
+        if char.isprintable() or char.isspace():
+            cleaned.append(char)
+    return "".join(cleaned)
+
+
 def split_pages(
     doc_id: str,
     pages: list[PageContent],
@@ -15,7 +25,7 @@ def split_pages(
     chunks: list[Chunk] = []
     stride = chunk_size - chunk_overlap
     for page in pages:
-        normalized = " ".join(page.text.split())
+        normalized = " ".join(_sanitize_text(page.text).split())
         if not normalized:
             continue
         for offset in range(0, len(normalized), stride):

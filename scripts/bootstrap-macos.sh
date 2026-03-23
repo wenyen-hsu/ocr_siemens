@@ -13,7 +13,7 @@ Usage:
   bash scripts/bootstrap-macos.sh [options]
 
 Options:
-  --ocr              Install OCR dependencies and Poppler.
+  --ocr              Install OCR dependencies and Poppler. Skip this for the recommended 24GB profile.
   --python BIN       Python binary to use for the virtualenv. Default: python3.11
   --force            Recreate .venv even if it already exists.
   -h, --help         Show this help message.
@@ -21,6 +21,7 @@ Options:
 Examples:
   bash scripts/bootstrap-macos.sh
   bash scripts/bootstrap-macos.sh --ocr
+  bash scripts/setup-recommended.sh
   PYTHON_BIN=/opt/homebrew/bin/python3.11 bash scripts/bootstrap-macos.sh --ocr
 EOF
 }
@@ -99,6 +100,8 @@ log "Upgrading pip toolchain."
 .venv/bin/python -m pip install -U pip setuptools wheel
 
 if [[ "${INSTALL_OCR}" -eq 1 ]]; then
+  log "Installing PaddlePaddle runtime required by PaddleOCR."
+  .venv/bin/python -m pip install paddlepaddle==3.3.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
   log "Installing project with OCR extras."
   .venv/bin/python -m pip install -e '.[ocr]'
 else

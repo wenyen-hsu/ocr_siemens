@@ -43,9 +43,14 @@ class DocumentIndex:
     chunk_overlap: int
     chunks: list[Chunk]
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, include_embeddings: bool = True) -> dict[str, Any]:
         payload = asdict(self)
-        payload["chunks"] = [chunk.to_dict() for chunk in self.chunks]
+        payload["chunks"] = []
+        for chunk in self.chunks:
+            item = chunk.to_dict()
+            if not include_embeddings:
+                item["embedding"] = []
+            payload["chunks"].append(item)
         return payload
 
     @classmethod

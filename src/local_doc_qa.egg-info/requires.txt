@@ -1,10 +1,15 @@
+chromadb<2,>=1.0
+fastapi<1,>=0.115
+jinja2<4,>=3.1
 pydantic<3,>=2.7
 pydantic-settings<3,>=2.2
 pypdf<6,>=4.2
+python-multipart<1,>=0.0.9
 pdf2image<2,>=1.17
 pillow<12,>=10.3
 requests<3,>=2.32
 typer<1,>=0.12
+uvicorn<1,>=0.34
 
 [ocr]
 paddleocr<3,>=2.8

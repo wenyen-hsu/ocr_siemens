@@ -1,0 +1,2 @@
+[console_scripts]
+local-doc-qa = local_doc_qa.main:app
